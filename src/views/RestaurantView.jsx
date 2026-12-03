@@ -8,6 +8,7 @@ import SearchField from "../components/SearchField/SearchField.jsx";
 
 const RestaurantView = () => {
   const [dishes, setDishes] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
 
   // useDebouncedCallback takes a function as a parameter and as the second parameter
   // the number of milliseconds it should wait until it is actually called so a user
@@ -16,8 +17,7 @@ const RestaurantView = () => {
   const debouncedEffectHook = useDebouncedCallback(() => {
     let currentEffect = true;
     fetch(
-      `https://www.themealdb.com/api/json/v1/1/search.php?s=`
-    ).then(res => {
+`https://www.themealdb.com/api/json/v1/1/search.php?s=${searchTerm}`    ).then(res => {
       if (!res.ok) {
         return { meals: null };
       }
@@ -49,15 +49,16 @@ const RestaurantView = () => {
 
   // useEffect can take a variable that is a function and does not need to be defined as an anonymous () => {} arrow function
   // This is especially important when using more controlled techniques like debouncing
-  useEffect(debouncedEffectHook, [debouncedEffectHook]);
-
+useEffect(() => {
+  debouncedEffectHook();
+}, [searchTerm]);
   return (
     <>
       <NavBar>
         <h1>ReDI React Restaurant</h1>
 
-        <SearchField />
-      </NavBar>
+<SearchField onSearch={setSearchTerm} />    
+  </NavBar>
 
       <div className={styles.restaurantWrapper}>
         <div className={styles.menu}>
